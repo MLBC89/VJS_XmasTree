@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Xmas 2027</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 35%, #183a43, #07131e 72%); color: #fff; overflow-x: hidden; }
+  main { width: min(95vw, 650px); text-align: center; padding: 26px 12px 35px; }
+  h1 { font-size: clamp(1.5rem, 5vw, 2.5rem); margin: 8px 0; color: #ffe7a2; text-shadow: 0 0 20px #d9a54266; }
+  .message { font-size: clamp(1rem, 3vw, 1.25rem); margin: 12px auto 8px; }
+  #name { color: #f9d978; font-size: clamp(1.15rem, 3.5vw, 1.6rem); font-weight: 750; min-height: 2.8em; display: grid; place-items: center; transition: opacity .35s, transform .35s; }
+  #name.changing { opacity: 0; transform: translateY(8px); }
+  .scene { position: relative; height: 385px; width: 320px; max-width: 100%; margin: 0 auto; }
+  .star { position: absolute; z-index: 6; top: 0; left: 50%; transform: translateX(-50%); font-size: 56px; line-height: 1; color: #ffe36a; text-shadow: 0 0 15px #ffd34e, 0 0 36px #ffd34e; animation: twinkle 2s infinite alternate; }
+  .tree-layer { position: absolute; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: solid transparent; border-right: solid transparent; filter: drop-shadow(0 8px 2px #001b11); }
+  .top { top: 46px; border-left-width: 76px; border-right-width: 76px; border-bottom: 125px solid #147846; z-index: 3; }
+  .middle { top: 102px; border-left-width: 112px; border-right-width: 112px; border-bottom: 167px solid #116b3e; z-index: 2; }
+  .bottom { top: 177px; border-left-width: 150px; border-right-width: 150px; border-bottom: 171px solid #0b5c36; z-index: 1; }
+  .trunk { position: absolute; z-index: 0; width: 43px; height: 60px; background: #794329; left: 50%; bottom: 3px; transform: translateX(-50%); border-radius: 3px; }
+  .light { position: absolute; z-index: 5; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c), 0 0 17px var(--c); animation: blink var(--speed) infinite alternate; animation-delay: var(--delay); }
+  @keyframes blink { 0%, 35% { opacity: .16; box-shadow: none; } 70%, 100% { opacity: 1; box-shadow: 0 0 7px var(--c), 0 0 19px var(--c); } }
+  @keyframes twinkle { to { opacity: .75; transform: translateX(-50%) scale(.92); } }
+  button { background: #b93240; color: white; border: 1px solid #f4a8a8; border-radius: 999px; padding: 12px 24px; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 5px 20px #0005; }
+  button:hover { background: #d33d4b; } button:focus-visible { outline: 3px solid #ffe36a; outline-offset: 3px; }
+  .hint { font-size: .8rem; opacity: .7; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .star, .light { animation-duration: 5s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 Merry Xmas! 🎄</h1>
+  <div class="scene" id="scene" aria-label="Christmas tree with blinking colorful lights" role="img">
+    <div class="star" aria-hidden="true">★</div>
+    <div class="trunk"></div>
+    <div class="tree-layer bottom"></div>
+    <div class="tree-layer middle"></div>
+    <div class="tree-layer top"></div>
+  </div>
+  <p class="message">Merry Xmas!, I wish you a happy 2027:</p>
+  <div id="name" aria-live="polite"></div>
+  <button id="musicButton" type="button" aria-pressed="false">♫ Play Christmas melodies</button>
+  <p class="hint"> </p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const names = [
+    'Alfonso QM (Tlacuache)',
+    'Alexita GG (Panque)',
+    'The Cat ( Miauricio )',
+    'Los Pingus ( Linuxes )',
+    ' My Parents (The best) ',
+    ' Natalia GC ',
+    'Rodrigo Z (Hareck) ',
+    'Erik BC ( Mr Edd )',
+    'Julio CCM ( Carlito )'
+  ];
+  const nameEl = document.getElementById('name');
+  let lastIndex = -1;
+  function showRandomName() {
+    let index = Math.floor(Math.random() * names.length);
+    if (index === lastIndex) index = (index + 1 + Math.floor(Math.random() * (names.length - 1))) % names.length;
+    lastIndex = index;
+    nameEl.classList.add('changing');
+    setTimeout(() => { nameEl.textContent = names[index]; nameEl.classList.remove('changing'); }, 350);
+  }
+  showRandomName();
+  setInterval(showRandomName, 4000);
+
+  // Place colored lights inside the triangular silhouette of the tree.
+  const scene = document.getElementById('scene');
+  const colors = ['#ff5b5b', '#ffd84e', '#58dfff', '#ff80ed', '#a2ff79'];
+  const positions = [
+    [151,95],[132,129],[169,138],[117,166],[155,181],[194,177],
+    [103,208],[138,223],[180,216],[216,225],[83,259],[121,277],
+    [160,262],[202,280],[236,264],[62,306],[103,319],[145,303],
+    [185,323],[224,305],[260,316]
+  ];
+  positions.forEach(([x,y], i) => {
+    const bulb = document.createElement('span');
+    bulb.className = 'light';
+    bulb.style.left = `${x}px`;
+    bulb.style.top = `${y}px`;
+    bulb.style.setProperty('--c', colors[i % colors.length]);
+    bulb.style.setProperty('--speed', `${0.8 + (i % 5) * 0.31}s`);
+    bulb.style.setProperty('--delay', `${-(i * 0.27)}s`);
+    scene.appendChild(bulb);
+  });
+
+  // Retro 1990s musical greeting-card sound: one monophonic square-wave
+  // oscillator, no recordings, samples, chords, or effects.
+  // Complete recognizable melodic phrases, repeated as a playlist.
+  // Each entry is [note, beats]; "R" is a rest.
+  const songs = [
+    { title: 'Jingle Bells', bpm: 120, notes: [
+      ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],
+      ['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+      ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],
+      ['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+      ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],
+      ['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+      ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],
+      ['G5',1],['G5',1],['F5',1],['D5',1],['C5',4],['R',2]
+    ]},
+    { title: 'We Wish You a Merry Christmas', bpm: 135, notes: [
+      ['G4',1],['C5',1],['C5',.5],['D5',.5],['C5',.5],['B4',.5],['A4',1],['A4',1],
+      ['A4',1],['D5',1],['D5',.5],['E5',.5],['D5',.5],['C5',.5],['B4',1],['G4',1],
+      ['G4',1],['E5',1],['E5',.5],['F5',.5],['E5',.5],['D5',.5],['C5',1],['A4',1],
+      ['G4',.5],['G4',.5],['A4',1],['D5',1],['B4',1],['C5',2],
+      ['G4',1],['C5',1],['C5',1],['C5',1],['B4',2],['B4',1],['C5',1],['B4',1],['A4',1],['G4',2],
+      ['D5',1],['E5',1],['D5',1],['C5',1],['G5',1],['G4',1],['G4',.5],['G4',.5],
+      ['A4',1],['D5',1],['B4',1],['C5',3],['R',2]
+    ]},
+    { title: 'Silent Night', bpm: 100, notes: [
+      ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+      ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+      ['D5',2],['D5',1],['B4',3],
+      ['C5',2],['C5',1],['G4',3],
+      ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],
+      ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+      ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],
+      ['G4',1.5],['A4',.5],['G4',1],['E4',3],
+      ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],
+      ['C5',3],['E5',3],
+      ['C5',1.5],['G4',.5],['E4',1],['G4',1.5],['F4',.5],['D4',1],
+      ['C4',4],['R',2]
+    ]}
+  ];
+  const noteFrequencies = {
+    C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,
+    C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99
+  };
+  const button = document.getElementById('musicButton');
+  let audioContext = null;
+  let playing = false;
+  let timer = null;
+  let nextTime = 0;
+  let songIndex = 0;
+  let noteIndex = 0;
+
+  function scheduleTone(note, start, duration) {
+    if (note === 'R') return;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = 'square'; // change to 'sine' or 'sawtooth' if preferred
+    osc.frequency.setValueAtTime(noteFrequencies[note], start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.055, start + 0.008);
+    gain.gain.setValueAtTime(0.055, start + Math.max(0.009, duration - 0.018));
+    gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain).connect(audioContext.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.01);
+  }
+  function scheduleAhead() {
+    while (playing && nextTime < audioContext.currentTime + 0.2) {
+      const song = songs[songIndex];
+      const [note, beats] = song.notes[noteIndex];
+      const seconds = beats * 60 / song.bpm;
+      scheduleTone(note, nextTime, seconds * 0.9);
+      nextTime += seconds;
+      noteIndex++;
+      if (noteIndex >= song.notes.length) {
+        noteIndex = 0;
+        songIndex = (songIndex + 1) % songs.length;
+      }
+    }
+  }
+  button.addEventListener('click', async () => {
+    if (playing) {
+      playing = false;
+      clearInterval(timer);
+      if (audioContext) { await audioContext.close(); audioContext = null; }
+      button.textContent = '♫ Play Christmas melodies';
+      button.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { button.textContent = 'Audio not supported'; button.disabled = true; return; }
+    audioContext = new AudioContextClass();
+    await audioContext.resume();
+    playing = true;
+    songIndex = 0;
+    noteIndex = 0;
+    nextTime = audioContext.currentTime + 0.05;
+    scheduleAhead();
+    timer = setInterval(scheduleAhead, 50);
+    button.textContent = '♫ Stop music';
+    button.setAttribute('aria-pressed', 'true');
+  });
+})();
+</script>
+</body>
+</html>
